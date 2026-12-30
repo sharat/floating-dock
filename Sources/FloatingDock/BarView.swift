@@ -82,6 +82,8 @@ struct ItemIcon: View {
         if let url = item.fileURL {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.resolvingSymlinksInPath().path(percentEncoded: false)))
                 .resizable().scaledToFit().frame(width: size, height: size)
+        } else if let image = SiteIcons.shared.image(for: item) {
+            SiteIconImage(image: image, size: size)
         } else {
             Image(systemName: item.isWebsite ? "globe" : "questionmark.app.dashed")
                 .resizable().scaledToFit().fontWeight(.light)

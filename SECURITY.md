@@ -12,7 +12,9 @@ Only the latest release gets fixes.
 Useful to know when judging a report:
 
 - It runs as you, without the App Sandbox, because it opens other apps and changes system settings.
-- It makes no network requests and has no updater.
+- It uses the network for one thing: when you add a website, it asks that site for its icon, once. It sends
+  no cookies or sign-ins, leaves out anything after `?` in the address, and stops at 1 MB per file. Other
+  hosts are only contacted if the site links or redirects to them, over https. There is no updater.
 - It runs two system tools, `/usr/bin/shortcuts` and `/usr/bin/osascript`, always with fixed
   arguments or a Shortcut's identifier, never through a shell.
 - It opens whatever is on the bar. Anything able to edit `~/Library/Application Support/Floating Dock/`

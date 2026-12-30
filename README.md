@@ -83,7 +83,8 @@ There are no dependencies beyond Xcode.
 
 ## Privacy
 
-Floating Dock makes no network requests and sends nothing anywhere. Your setup, and a record of what you
+Floating Dock collects nothing. It uses the network only when you add a website, to ask that site for its
+icon. Your setup, and a record of what you
 open and when, stay in `~/Library/Application Support/Floating Dock/`. Delete that folder to reset them.
 
 It asks for two permissions, each only when you first use the switch that needs it: Bluetooth, and control

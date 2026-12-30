@@ -86,6 +86,8 @@ private struct PaletteRow: View {
     @ViewBuilder private var icon: some View {
         if let url = entry.iconURL {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))).resizable().scaledToFit()
+        } else if case .item(let item) = entry.action, let image = SiteIcons.shared.image(for: item) {
+            SiteIconImage(image: image, size: 28)
         } else {
             Image(systemName: entry.symbol ?? "app").font(.system(size: 17)).foregroundStyle(.secondary)
         }

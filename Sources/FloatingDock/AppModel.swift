@@ -9,6 +9,8 @@ final class AppModel {
         didSet {
             guard config != oldValue else { return }
             save()
+            let kept = Set(config.items.map(\.id))
+            for item in oldValue.items where !kept.contains(item.id) { SiteIcons.shared.remove(item.id) }
             onChange?(oldValue)
         }
     }
@@ -60,6 +62,7 @@ final class AppModel {
     func add(_ item: LaunchItem) {
         guard !config.items.contains(where: { $0.target.isSame(as: item.target) }) else { return }
         config.items.append(item)
+        SiteIcons.shared.fetch(for: item)
     }
 
     /// False if it isn't something the bar can hold.

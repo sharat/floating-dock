@@ -1,10 +1,7 @@
 #!/bin/zsh
-# Re-renders the logo, app icon and GitHub preview image. Needs Blender 5.
+# Re-renders the logo and app icon. Needs Blender 5.
+# The other pictures are screenshots of the real app, taken by hand.
 set -euo pipefail
 cd "${0:A:h}/.."
-render() {
-  blender --background --factory-startup --python-exit-code 1 --python assets/blender/render.py -- "$@"
-}
-render icon assets/logo.png 1024
-render social assets/social-preview.png 1280
+blender --background --factory-startup --python-exit-code 1 --python assets/blender/render.py -- assets/logo.png 1024
 swift scripts/make-icon.swift assets/logo.png Resources/AppIcon.icns

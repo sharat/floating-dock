@@ -11,11 +11,11 @@
   </p>
 </div>
 
-<p align="center"><img src="docs/images/popup.png" width="640" alt="The popup, searching for Wi-Fi, with a switch in the results"></p>
+<p align="center"><img src="docs/images/popup.png" width="640" alt="The popup, searching for “w”: a Wi-Fi switch, apps and settings pages"></p>
 
 ## What it does
 
-<img src="docs/images/bar.png" width="200" align="right" alt="The bar on the left edge of the screen, with its icons faded">
+<img src="docs/images/bar.png" width="150" align="right" alt="The bar on the left edge of the screen holding five apps, with dots beside the two that are open">
 
 **The bar** floats at the edge of your screen with the things you open all day.
 
@@ -70,7 +70,7 @@ There are no dependencies beyond Xcode.
 | `swift test` | Runs the tests |
 | `./scripts/build-app.sh` | Builds the app into `build/` |
 | `./scripts/package.sh` | Builds the `.dmg` and `.zip` into `dist/` |
-| `./scripts/render-assets.sh` | Re-renders the logo and preview image (needs Blender 5) |
+| `./scripts/render-assets.sh` | Re-renders the logo and app icon (needs Blender 5) |
 
 ## Good to know
 

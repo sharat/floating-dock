@@ -67,8 +67,10 @@ private struct OpenDot: View {
     var body: some View {
         // App icons have a clear margin of their own, so this is the middle of the gap you see.
         let distance = iconSize / 2 + BarMetrics.padding / 4
-        Circle()
-            .fill(.primary)
+        // A symbol, because macOS fades plain shapes on glass until they are hard to see.
+        Image(systemName: "circle.fill")
+            .resizable()
+            .foregroundStyle(.primary)
             .frame(width: 4, height: 4)
             .offset(x: edge == .left ? -distance : edge == .right ? distance : 0,
                     y: edge == .top ? -distance : edge == .bottom ? distance : 0)

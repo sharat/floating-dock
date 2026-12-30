@@ -1,7 +1,6 @@
-"""Renders the logo and the GitHub preview image.
+"""Renders the logo.
 
-    blender --background --factory-startup --python assets/blender/render.py -- icon out.png [size] [samples]
-    blender --background --factory-startup --python assets/blender/render.py -- social out.png [width] [samples]
+    blender --background --factory-startup --python assets/blender/render.py -- out.png [size] [samples]
 """
 import math
 import os
@@ -10,8 +9,8 @@ import sys
 import bpy
 import numpy as np
 
-KIND, OUT, SIZE, SAMPLES = (sys.argv[sys.argv.index("--") + 1:] + [None] * 4)[:4]
-SIZE = int(SIZE or (1024 if KIND == "icon" else 1280))
+OUT, SIZE, SAMPLES = (sys.argv[sys.argv.index("--") + 1:] + [None] * 3)[:3]
+SIZE = int(SIZE or 1024)
 SAMPLES = int(SAMPLES or 256)
 
 # (x, y, colour), with x and y from 0 at the bottom left to 1 at the top right.
@@ -149,20 +148,6 @@ def camera(location, target=None, ortho=None, lens=50):
     bpy.context.scene.camera = thing
 
 
-def text(body, size, location, weight, look):
-    """Set in Inter, which comes with Blender."""
-    curve = bpy.data.curves.new(body, "FONT")
-    curve.body, curve.size = body, size
-    folder = os.path.join(bpy.utils.system_resource("DATAFILES"), "fonts")
-    curve.font = bpy.data.fonts.load(os.path.join(folder, "Inter.woff2"))
-    curve.offset = weight  # Blender can't pick a weight from a variable font, so thicken the outline.
-    thing = bpy.data.objects.new(body, curve)
-    thing.location = location
-    thing.data.materials.append(look)
-    thing.visible_diffuse = False  # Or the glowing letters light up the wall behind them.
-    bpy.context.collection.objects.link(thing)
-
-
 def icon():
     # One unit is 100 pixels of a 1024 pixel canvas; the shape fills Apple's 824 pixel grid.
     rounded("base", 8.24, 8.24, 4.12, 0.9, 0.16, gradient_material(8.24, 8.24, 0.62), power=5, at=(0, 0, -0.9))
@@ -175,21 +160,6 @@ def icon():
     camera((0, 0, 30), ortho=10.24)
 
 
-def social():
-    rounded("wall", 60, 40, 0.1, 0.2, 0.01, gradient_material(24, 13, 0.58), at=(0, 0, -0.2))
-    bar = dock(1.18)
-    bar.location = (5.1, 0.1, 1.5)
-    bar.rotation_euler = (math.radians(-10), math.radians(-30), math.radians(9))
-    light("key", (-6, 9, 14), 5, 900)
-    light("rim", (12, 2, 7), 3, 220, (1, 0.9, 0.8))
-    light("fill", (0, -10, 10), 9, 130, (0.85, 0.88, 1))
-    white, _ = material("text", Base_Color=(1, 1, 1, 1), Emission_Color=(1, 1, 1, 1), Emission_Strength=0.9)
-    text("Floating Dock", 1.62, (-8.3, 0.75, 0.05), 0.022, white)
-    text("A quiet glass launcher for your Mac.", 0.62, (-8.22, -0.55, 0.05), 0.004, white)
-    text("Snaps to any edge. One shortcut finds the rest.", 0.62, (-8.22, -1.45, 0.05), 0.004, white)
-    camera((0, 0, 34), target=(0, 0, 0), lens=62)
-
-
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -198,7 +168,7 @@ def main():
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.16
     scene.world = world
-    {"icon": icon, "social": social}[KIND]()
+    icon()
 
     scene.render.engine = "CYCLES"
     try:
@@ -215,10 +185,10 @@ def main():
     scene.cycles.seed = 1
     scene.view_settings.view_transform = "Standard"  # Keeps the gradient as vivid as it was chosen.
     scene.render.resolution_x = SIZE
-    scene.render.resolution_y = SIZE if KIND == "icon" else SIZE // 2
-    scene.render.film_transparent = KIND == "icon"
+    scene.render.resolution_y = SIZE
+    scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA" if KIND == "icon" else "RGB"
+    scene.render.image_settings.color_mode = "RGBA"
     scene.render.filepath = os.path.abspath(OUT)
     bpy.ops.render.render(write_still=True)
 

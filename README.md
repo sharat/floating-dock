@@ -48,15 +48,15 @@ That builds the app on your Mac, puts it in Applications and opens it. To update
 
 ### Without Xcode
 
-Download the `.dmg` from [Releases](../../releases) and drag Floating Dock to Applications. Apple hasn't
-notarised it yet, so macOS blocks the first launch: open **System Settings › Privacy & Security**, scroll
+Download the `.dmg` from [Releases](../../releases) and drag Floating Dock to Applications. It is marked
+**unsigned** because Apple hasn't checked it, so macOS blocks the first launch: open **System Settings › Privacy & Security**, scroll
 down and choose **Open Anyway**.
 
 To check that a download was built from this repository, use the [GitHub CLI](https://cli.github.com),
 where `0.9.0` is your version:
 
 ```sh
-gh attestation verify Floating-Dock-0.9.0-arm64.dmg --repo sharat/floating-dock
+gh attestation verify Floating-Dock-0.9.0-arm64-unsigned.dmg --repo sharat/floating-dock
 ```
 
 ## Build

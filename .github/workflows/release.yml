@@ -85,8 +85,12 @@ jobs:
             dist/*.zip
       - name: Create the draft
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          options=(--draft --verify-tag --generate-notes --title "Floating Dock $version")
+          title="Floating Dock ${GITHUB_REF_NAME#v}"
+          options=(--draft --verify-tag --generate-notes)
           # Everything before 1.0 is a beta.
-          if [[ "$version" == 0.* ]]; then options=("${options[@]}" --prerelease --title "Floating Dock $version beta"); fi
-          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.zip dist/SHA256SUMS.txt "${options[@]}"
+          if [[ "$GITHUB_REF_NAME" == v0.* ]]; then title+=" beta"; options+=(--prerelease); fi
+          if compgen -G "dist/*-unsigned.dmg" > /dev/null; then
+            title+=" (unsigned)"
+            options+=(--notes "**These builds are unsigned.** Apple hasn't checked them, so macOS blocks the first launch. To allow it, open System Settings › Privacy & Security, scroll down and choose Open Anyway. Or build it yourself with \`./install.sh\`, which avoids this.")
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.zip dist/SHA256SUMS.txt --title "$title" "${options[@]}"

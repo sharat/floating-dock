@@ -17,6 +17,7 @@ notarise() { # file to send, then the thing to attach Apple's ticket to
 app="build/Floating Dock.app"
 version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
 name="Floating-Dock-$version-arm64"
+[[ -n "${CODESIGN_IDENTITY:-}" ]] || name+="-unsigned" # Ad hoc only, so macOS will block the first launch.
 staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 

@@ -34,4 +34,5 @@ For maintainers:
 2. Push a tag such as `v1.2.0`. GitHub Actions tests, builds and drafts a release.
 3. Download the draft's `.dmg`, try it, then publish.
 
-Versions below 1.0 are marked as betas. Releases are signed ad hoc until you [set up signing](docs/signing.md).
+Versions below 1.0 are marked as betas. Builds are named `-unsigned` until you
+[set up signing](docs/signing.md).

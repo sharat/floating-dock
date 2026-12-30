@@ -1,0 +1,89 @@
+<div align="center">
+  <img src="assets/logo.png" width="160" alt="Floating Dock logo">
+  <h1>Floating Dock</h1>
+  <p>A quiet glass launcher for your Mac. It snaps to any edge, and one shortcut finds the rest.</p>
+  <p>
+    <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <a href="../../releases/latest">Download</a> ·
+    <a href="docs/architecture.md">How it works</a> ·
+    <a href="CONTRIBUTING.md">Contributing</a>
+  </p>
+</div>
+
+<p align="center"><img src="docs/images/popup.png" width="640" alt="The popup, searching for Wi-Fi, with a switch in the results"></p>
+
+## What it does
+
+<img src="docs/images/bar.png" width="200" align="right" alt="The bar on the left edge of the screen, with its icons faded">
+
+**The bar** floats at the edge of your screen with the things you open all day.
+
+- Drag it to any edge. It snaps there and stays clear of the Dock and menu bar.
+- Icons are faint until you point at them. Clicking one never takes focus until the app opens.
+- Holds apps, websites, files and folders. Drop them on, or add them in Settings.
+- Four sizes: tiny, small, medium and large.
+
+**The popup** opens with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>\\</kbd> from anywhere.
+
+- Shows what you opened recently, topped up from the bar.
+- Type to find apps, System Settings pages and your Apple Shortcuts. No web results.
+- Flip Wi-Fi, Bluetooth, dark mode and mute without leaving it.
+- Press <kbd>1</kbd> to <kbd>9</kbd> to open a row, or use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Return</kbd>.
+
+Both use Apple's own Liquid Glass and follow your Appearance and Accessibility settings.
+
+## Install
+
+You need **macOS 27** and a Mac with **Apple silicon**.
+
+1. Download the `.dmg` from the [latest release](../../releases/latest).
+2. Drag Floating Dock to Applications and open it.
+
+Releases are not notarised by Apple yet, so macOS blocks the first launch. To allow it, open
+**System Settings › Privacy & Security**, scroll down and choose **Open Anyway**. If you would rather
+not, [build it yourself](#build).
+
+To check that a download was built from this repository, use the [GitHub CLI](https://cli.github.com),
+replacing `OWNER` with this repository's owner:
+
+```sh
+gh attestation verify Floating-Dock-*.dmg --repo OWNER/floating-dock
+```
+
+## Build
+
+You need Xcode 27.3 or later. There are no other dependencies.
+
+```sh
+./scripts/build-app.sh
+open "build/Floating Dock.app"
+```
+
+| Command | What it does |
+| --- | --- |
+| `swift test` | Runs the tests |
+| `./scripts/build-app.sh` | Builds the app into `build/` |
+| `./scripts/package.sh` | Builds the `.dmg` and `.zip` into `dist/` |
+| `./scripts/render-assets.sh` | Re-renders the logo and preview image (needs Blender 5) |
+
+## Good to know
+
+- **No menu bar icon?** macOS hides it when the menu bar is full. Search the popup for "Show or Hide
+  Bar" or "Floating Dock Settings" instead.
+- **Safari's Show Tab Overview** uses the same shortcut and won't work while this app runs. Change
+  the popup's shortcut in Settings.
+- **Digits open rows,** so you can't type a digit that matches a row number. To find 1Password, type "pass".
+- **Bluetooth** has no public switch, so the app uses undocumented macOS calls. If they stop working,
+  it opens Bluetooth settings instead.
+
+## Privacy
+
+Floating Dock makes no network requests and sends nothing anywhere. Your setup, and a record of what you
+open and when, stay in `~/Library/Application Support/Floating Dock/`. Delete that folder to reset them.
+
+It asks for two permissions, each only when you first use the switch that needs it: Bluetooth, and control
+of System Events for dark mode.
+
+## Licence
+
+[MIT](LICENSE)

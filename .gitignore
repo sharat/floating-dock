@@ -1,0 +1,8 @@
+.build/
+build/
+dist/
+.DS_Store
+.swiftpm/
+__pycache__/
+# Working notes, kept out of the repository
+docs/superpowers/

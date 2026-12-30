@@ -24,7 +24,7 @@ final class SiteIcons {
     func fetch(for item: LaunchItem) {
         guard case .website(let address) = item.target else { return }
         fetches[item.id] = Task {
-            let png = await SiteIcon.download(for: address)
+            let png = await SiteIcon.download(for: address, decode: IconDecoder.decode)?.png
             guard !Task.isCancelled else { return }
             fetches[item.id] = nil
             guard let png, let image = NSImage(data: png) else { return }

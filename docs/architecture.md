@@ -51,5 +51,6 @@ If its calls disappear, the popup sends people to Bluetooth settings.
 ## Saved files
 
 `~/Library/Application Support/Floating Dock/` holds `config.json`, `usage.json` and `Icons/`, one PNG for each
-website, which `SiteIcon` fetches when the website is added. A `config.json` that
+website, which `SiteIcon` fetches when the website is added. `IconDecoder` runs a second copy of the app, locked
+down, to decode it. A `config.json` that
 can't be read is moved aside as `config-backup-….json`, never overwritten.

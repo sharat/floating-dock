@@ -76,7 +76,7 @@ final class AppCatalog {
         } + SettingsCatalog.panes.map {
             PaletteEntry(id: "pane:\($0.id)", title: $0.title, keywords: $0.keywords, action: .pane($0.url), symbol: $0.symbol)
         } + [
-            PaletteEntry(id: "own:bar", title: "Show or Hide Bar", keywords: ["floating dock"],
+            PaletteEntry(id: "own:bar", title: "Turn Bar On or Off", keywords: ["show bar", "hide bar", "floating dock"],
                          action: .own(.toggleBar), symbol: "dock.rectangle"),
             PaletteEntry(id: "own:settings", title: "Floating Dock Settings", keywords: ["preferences", "bar settings"],
                          action: .own(.settings), symbol: "gear"),

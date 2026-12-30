@@ -103,7 +103,7 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             Section("Bar") {
-                Toggle("Show the bar", isOn: $model.config.barVisible)
+                Toggle("Use the bar", isOn: $model.config.barVisible)
                 Picker("Edge", selection: $model.config.placement.edge) {
                     ForEach(Edge.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
                 }
@@ -111,7 +111,10 @@ private struct GeneralSettings: View {
                     ForEach(BarSize.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Slider(value: $model.config.restingOpacity, in: 0.15...1) { Text("Icon visibility at rest") }
+                Toggle("Hide the bar until I point at its edge", isOn: $model.config.hidesAtRest)
+                if !model.config.hidesAtRest {
+                    Slider(value: $model.config.restingOpacity, in: 0.15...1) { Text("Icon visibility at rest") }
+                }
             }
             Section("Search") {
                 Stepper("Results shown: \(model.config.popupLength)", value: $model.config.popupLength,

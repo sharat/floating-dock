@@ -3,6 +3,7 @@
   const { Engine, Bodies, Body, Composite, Constraint, Events, Vector } = Matter;
   const $ = (query, root = document) => root.querySelector(query);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const canPoint = matchMedia("(hover: hover)");
   const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
   const STEP = 1 / 120;
 
@@ -68,6 +69,8 @@
     size: "small", edge: innerWidth <= 800 ? "bottom" : "right", along: 0.5, max: 8,
     x: new Spring(0, 150, 15), y: new Spring(0, 150, 15), width: new Spring(60, 210, 22), height: new Spring(240, 210, 22),
     tilt: new Spring(0, 130, 11), squash: new Spring(0, 320, 13), items: [], drag: null, flying: false,
+    /** 0 in sight, 1 past the edge. */
+    sink: new Spring(0, 190, 26), hides: true, pointer: null, staysUntil: 0,
 
     screen: () => ({ width: document.documentElement.clientWidth, height: innerHeight }),
 
@@ -106,6 +109,33 @@
       if (calm.matches) this.settle();
     },
 
+    stay(seconds) { this.staysUntil = Math.max(this.staysUntil, performance.now() + seconds * 1000); },
+
+    /** Once a frame: whether anything needs the bar in sight. Touch screens can't point, so there it stays. */
+    watch() {
+      const wanted = !this.hides || !canPoint.matches || this.press || this.drag || this.flying
+        || this.isPointedAt() || this.element.querySelector(":focus-visible");
+      if (wanted) this.stay(0.35);
+      const away = performance.now() > this.staysUntil;
+      if (away === Boolean(this.sink.target)) return;
+      this.sink.target = Number(away);
+      if (calm.matches) this.sink.settle();
+      const hint = $(".hint");
+      hint.classList.toggle("sunk", away);
+      hint.textContent = away ? "Point at this edge" : "Go on, throw me";
+    },
+
+    /** Out of sight, only its edge counts. In sight, all of it does. */
+    isPointedAt() {
+      if (!this.pointer) return false;
+      const { width, height } = this.screen(), { x, y } = this.pointer;
+      const upright = this.edge === "left" || this.edge === "right";
+      const depth = { left: x, right: width - x, top: y, bottom: height - y }[this.edge];
+      const along = upright ? Math.abs(y - this.y.value) : Math.abs(x - this.x.value);
+      const half = (upright ? this.height : this.width).value / 2, thick = (upright ? this.width : this.height).value;
+      return along < half + 10 && depth < (this.sink.target ? 14 : thick + 22);
+    },
+
     settle() {
       for (const spring of [this.x, this.y, this.width, this.height, this.tilt, this.squash]) spring.settle();
       for (const item of this.items) { item.x.value = item.home.x; item.y.value = item.home.y; }
@@ -113,8 +143,10 @@
     },
 
     moveTo(edge, along = this.along) {
+      if (edge !== this.edge) $(".hint").classList.add("gone"); // It only fits where the bar began.
       this.edge = edge;
       this.along = along;
+      this.stay(1.5);
       this.flying = true;
       Object.assign(this.x, { stiffness: 150, damping: 15 });
       Object.assign(this.y, { stiffness: 150, damping: 15 });
@@ -141,6 +173,7 @@
     },
 
     step() {
+      this.sink.step();
       if (this.width.value !== this.width.target) { this.width.step(); this.height.step(); }
       this.x.step();
       this.y.step();
@@ -172,16 +205,18 @@
     draw() {
       const w = this.width.value, h = this.height.value, squash = clamp(this.squash.value, -0.2, 0.2);
       const { style } = this.element;
+      const way = this.sink.value * ((this.edge === "left" || this.edge === "right" ? w : h) + 48);
+      const out = { left: [-way, 0], right: [way, 0], top: [0, -way], bottom: [0, way] }[this.edge];
       style.width = `${w}px`;
       style.height = `${h}px`;
-      style.transform = `translate3d(${this.x.value - w / 2}px, ${this.y.value - h / 2}px, 0) rotate(${this.tilt.value}deg) scale(${1 + squash}, ${1 - squash})`;
+      style.transform = `translate3d(${this.x.value - w / 2 + out[0]}px, ${this.y.value - h / 2 + out[1]}px, 0) rotate(${this.tilt.value}deg) scale(${1 + squash}, ${1 - squash})`;
       for (const { li, x, y, scale } of this.items) {
         li.style.transform = `translate(-50%, -50%) translate(${x.value}px, ${y.value}px) scale(${scale.value})`;
       }
     },
 
     contains(x, y, slack = 14) {
-      return Math.abs(x - this.x.value) < this.width.value / 2 + slack && Math.abs(y - this.y.value) < this.height.value / 2 + slack;
+      return this.sink.target === 0 && Math.abs(x - this.x.value) < this.width.value / 2 + slack && Math.abs(y - this.y.value) < this.height.value / 2 + slack;
     },
 
     listen() {
@@ -192,7 +227,9 @@
         this.press = { id: event.pointerId, x: event.clientX, y: event.clientY };
         this.wasDragged = false;
       });
+      document.documentElement.addEventListener("pointerleave", () => { this.pointer = null; });
       addEventListener("pointermove", (event) => {
+        this.pointer = { x: event.clientX, y: event.clientY };
         if (event.pointerId !== this.press?.id) return;
         if (!this.drag) {
           if (Math.hypot(event.clientX - this.press.x, event.clientY - this.press.y) < 5) return;
@@ -537,8 +574,8 @@
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", ({ target }) => {
     if (target.name === "edge") bar.moveTo(target.value, 0.5);
-    if (target.name === "size") { bar.size = target.value; bar.layout(); }
-    if (target.name === "rest") bar.element.style.setProperty("--rest", target.value / 100);
+    if (target.name === "size") { bar.size = target.value; bar.stay(1.5); bar.layout(); }
+    if (target.name === "hides") { bar.hides = target.checked; bar.element.classList.toggle("faint", !bar.hides); }
   });
   form.reset();
 
@@ -557,6 +594,7 @@
       bar.y.velocity = -1500;
       bar.flying = true;
     }
+    bar.stay(4); // Long enough to be seen, before it goes.
     $(".hint").hidden = false;
     addEventListener("resize", () => { bar.layout(); pile.build(); });
 
@@ -567,6 +605,7 @@
       owed += passed;
       owedPile += passed;
       for (; owed >= STEP; owed -= STEP) bar.step();
+      bar.watch();
       bar.draw();
       for (; owedPile >= 1 / 60; owedPile -= 1 / 60) if (pile.visible) pile.step();
       if (pile.visible) pile.draw();

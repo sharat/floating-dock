@@ -37,6 +37,40 @@ public enum SnapGeometry {
         return CGRect(origin: origin, size: size)
     }
 
+    /// The strip along `edge` that is left of a bar that is out of sight.
+    public static func sliver(of frame: CGRect, on edge: Edge, thickness: CGFloat) -> CGRect {
+        switch edge {
+        case .left: CGRect(x: frame.minX, y: frame.minY, width: thickness, height: frame.height)
+        case .right: CGRect(x: frame.maxX - thickness, y: frame.minY, width: thickness, height: frame.height)
+        case .bottom: CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: thickness)
+        case .top: CGRect(x: frame.minX, y: frame.maxY - thickness, width: frame.width, height: thickness)
+        }
+    }
+
+    /// How far a bar of `size` slides to be out of sight.
+    public static func wayOut(for size: CGSize, on edge: Edge) -> CGVector {
+        switch edge {
+        case .left: CGVector(dx: -size.width, dy: 0)
+        case .right: CGVector(dx: size.width, dy: 0)
+        case .bottom: CGVector(dx: 0, dy: -size.height)
+        case .top: CGVector(dx: 0, dy: size.height)
+        }
+    }
+
+    /// Whether the pointer comes to rest at this edge of `area`, rather than carrying on to another
+    /// monitor, the Dock or the menu bar.
+    public static func stopsPointer(_ edge: Edge, area: CGRect, screen: CGRect, others: [CGRect]) -> Bool {
+        let isOutermost = switch edge {
+        case .left: area.minX <= screen.minX
+        case .right: area.maxX >= screen.maxX
+        case .bottom: area.minY <= screen.minY
+        case .top: area.maxY >= screen.maxY
+        }
+        let beyond = sliver(of: screen, on: edge, thickness: 1)
+            .offsetBy(dx: edge == .left ? -1 : edge == .right ? 1 : 0, dy: edge == .bottom ? -1 : edge == .top ? 1 : 0)
+        return isOutermost && !others.contains { $0.intersects(beyond) }
+    }
+
     /// The placement on `edge` that keeps a bar of `length` centred as close to `center` as it can be.
     public static func placement(edge: Edge, center: CGPoint, length: CGFloat, in area: CGRect) -> Placement {
         let start = edge.isVertical ? center.y - area.minY : center.x - area.minX

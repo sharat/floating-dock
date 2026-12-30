@@ -43,6 +43,9 @@ public struct DockConfig: Codable, Equatable, Sendable {
     /// UUID of the monitor the bar was last dropped on.
     public var displayID: String?
     public var barVisible: Bool
+    /// Out of sight until the pointer reaches its edge.
+    public var hidesAtRest: Bool
+    /// How strong the icons are at rest, for a bar that stays in sight.
     public var restingOpacity: Double
     public var size: BarSize
     public var hotKey: HotKey
@@ -64,6 +67,7 @@ public struct DockConfig: Codable, Equatable, Sendable {
         placement: Placement(edge: .right, offset: 0.5),
         displayID: nil,
         barVisible: true,
+        hidesAtRest: true,
         restingOpacity: 0.45,
         size: .small,
         hotKey: HotKey(keyCode: 42, modifiers: HotKey.command | HotKey.shift, label: "\\"),
@@ -92,6 +96,7 @@ extension DockConfig {
         placement = try values.decodeIfPresent(Placement.self, forKey: .placement) ?? fallback.placement
         displayID = try values.decodeIfPresent(String.self, forKey: .displayID)
         barVisible = try values.decodeIfPresent(Bool.self, forKey: .barVisible) ?? fallback.barVisible
+        hidesAtRest = try values.decodeIfPresent(Bool.self, forKey: .hidesAtRest) ?? fallback.hidesAtRest
         restingOpacity = try values.decodeIfPresent(Double.self, forKey: .restingOpacity) ?? fallback.restingOpacity
         size = try values.decodeIfPresent(BarSize.self, forKey: .size) ?? fallback.size
         let savedKey = try values.decodeIfPresent(HotKey.self, forKey: .hotKey) ?? fallback.hotKey

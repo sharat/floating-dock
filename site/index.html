@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Floating Dock: a small glass launcher for your Mac</title>
-<meta name="description" content="A small glass launcher for your Mac. Throw it at any edge and it stays there. One shortcut finds everything else.">
+<title>Floating Dock: a Mac launcher that hides until you point</title>
+<meta name="description" content="A glass launcher for your Mac that stays out of sight until you point at its edge. Your whole screen, and still a dock.">
 <meta property="og:title" content="Floating Dock">
-<meta property="og:description" content="A small glass launcher for your Mac. Throw it at any edge and it stays there.">
+<meta property="og:description" content="A glass launcher for your Mac that stays out of sight until you point at its edge.">
 <meta property="og:image" content="https://sharat.github.io/floating-dock/social-preview.png">
 <meta property="og:url" content="https://sharat.github.io/floating-dock/">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,8 +35,8 @@
   <section class="hero">
     <div class="pile" aria-hidden="true"></div>
     <div class="hero-text">
-      <h1><span class="word">Throw</span> <span class="word">it</span><br><span class="word">at</span> <span class="word">an</span> <span class="word">edge.</span></h1>
-      <p class="lead">Floating Dock is a small glass launcher for your Mac. It holds what you open all day, sticks to whichever edge you like, and stays quiet until you point at it.</p>
+      <h1><span class="word">Gone</span> <span class="word">until</span><br><span class="word">you</span> <span class="word">point.</span></h1>
+      <p class="lead">Floating Dock is a glass launcher that sinks into the edge of your Mac’s screen. Point at the edge and it comes up, even over a full-screen app. Move away and the whole screen is yours again.</p>
       <p class="actions">
         <a class="button" href="#install">Install the beta</a>
         <a class="text-link" href="https://github.com/sharat/floating-dock">See the source</a>
@@ -79,7 +79,7 @@
             <label><input type="radio" name="size" value="large"><i></i><span>Large</span></label>
           </div>
         </fieldset>
-        <label class="slider"><span>Icon visibility at rest</span><input type="range" name="rest" min="15" max="100" value="60"></label>
+        <label class="hiding"><input type="checkbox" name="hides" checked><span>Hide the bar until I point at its edge</span></label>
         <p>Drop apps, websites, files and folders on the bar to add them. The tiles at the top of this page work the same way.</p>
       </div>
     </form>

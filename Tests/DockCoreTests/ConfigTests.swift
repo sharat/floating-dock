@@ -39,6 +39,7 @@ struct ConfigTests {
         ]
         config.placement = Placement(edge: .top, offset: 0.25)
         config.restingOpacity = 0.7
+        config.hidesAtRest = false
         try ConfigStore(url: file).save(config)
         #expect(ConfigStore(url: file).load().config == config)
     }
@@ -102,6 +103,7 @@ struct ConfigTests {
         #expect(config.items.isEmpty)
         #expect(config.size == .large)
         #expect(config.placement == DockConfig.default.placement)
+        #expect(config.hidesAtRest)
     }
 
     @Test(arguments: [(nil, 5), (9, 9), (0, 1), (40, 9)] as [(Int?, Int)])

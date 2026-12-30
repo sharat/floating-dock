@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.png" width="160" alt="Floating Dock logo">
   <h1>Floating Dock</h1>
-  <p>A quiet glass launcher for your Mac. It snaps to any edge, and one shortcut finds the rest.</p>
+  <p>A glass launcher that stays out of sight until you point at its edge. Your whole screen, and still a dock.</p>
   <p>
     <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="https://sharat.github.io/floating-dock/">Website</a> ·
@@ -17,13 +17,14 @@
 
 <img src="docs/images/bar.png" width="150" align="right" alt="The bar on the left edge of the screen holding five apps, with dots beside the two that are open">
 
-**The bar** floats at the edge of your screen with the things you open all day.
+**The bar** hides past the edge of your screen, so your windows get all of it.
 
+- Rest the pointer on its edge and it slides in, even over a full-screen app. Move away and it's gone.
 - Drag it to any edge. It snaps there and stays clear of the Dock and menu bar.
-- Icons are faint until you point at them. Clicking one never takes focus until the app opens.
-- Holds apps, websites, files and folders. Drop them on, or add them in Settings.
+- Brushing past the edge, clicking there or selecting text up to it doesn't bring it up.
+- Holds apps, websites, files and folders. Drag them to its edge and drop them on, or add them in Settings.
 - A dot marks the apps that are open.
-- Four sizes: tiny, small, medium and large.
+- Four sizes: tiny, small, medium and large. If you'd rather always see it, turn hiding off in Settings.
 
 **The popup** opens with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>\\</kbd> from anywhere.
 
@@ -74,8 +75,11 @@ There are no dependencies beyond Xcode.
 
 ## Good to know
 
-- **No menu bar icon?** macOS hides it when the menu bar is full. Search the popup for "Show or Hide
-  Bar" or "Floating Dock Settings" instead.
+- **Can't find the bar?** It shows itself for a few seconds when the app opens. It starts in the middle of the
+  right edge.
+- **Want the whole screen?** The Mac's own Dock can hide too: use the switch in the menu bar menu or the popup.
+- **No menu bar icon?** macOS hides it when the menu bar is full. Search the popup for "Turn Bar
+  On or Off" or "Floating Dock Settings" instead.
 - **Safari's Show Tab Overview** uses the same shortcut and won't work while this app runs. Change
   the popup's shortcut in Settings.
 - **Digits open rows,** so you can't type a digit that matches a row number. To find 1Password, type "pass".

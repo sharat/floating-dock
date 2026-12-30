@@ -17,7 +17,13 @@ the frame with `SnapGeometry` inside the screen's `visibleFrame`, which already 
 menu bar. The position is stored as an edge and a fraction along it, so it survives resolution changes.
 Icons shrink if there are too many to fit.
 
-Only the icons fade at rest. The glass stays at full strength and uses `NSGlassEffectView`'s regular
+At rest the window shrinks to a clear strip, 2 points thick, along the edge of the screen. Clicks pass through
+it, but it still hears the pointer arrive. If the pointer is still there after a moment, the window takes its full size and
+the glass slides in. While it is in sight a timer checks the pointer, because enter and leave events go missing when a
+window changes size under it. The strip is 8 points where the pointer doesn't stop at the edge, as beside another
+monitor, the Dock or the menu bar. The bar never hides while VoiceOver is on.
+
+With hiding turned off, only the icons fade at rest. The glass stays at full strength and uses `NSGlassEffectView`'s regular
 style, because that is the one macOS restyles to match the person's settings.
 
 `RunningApps` watches the workspace's list of running apps for the dots beside open ones. Its launch

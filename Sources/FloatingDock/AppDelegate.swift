@@ -17,12 +17,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onChange = { [weak self] old in
             guard let self else { return }
             bar.update()
+            bar.show(for: 1.5) // So that a change to its look can be seen.
             if old.hotKey != model.config.hotKey { registerHotKey() }
         }
         hotKeys.onPress = { [weak self] in self?.palette.toggle() }
         registerHotKey()
         statusMenu.install()
         bar.update()
+        bar.show(for: 3) // Once, to show where it lives.
         Task { await catalog.refresh() }
         model.reportLoadProblem()
     }

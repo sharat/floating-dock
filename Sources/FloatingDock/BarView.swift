@@ -6,7 +6,6 @@ struct BarView: View {
     let layout: BarLayout
     let onDrag: () -> Void
     let onDragEnd: () -> Void
-    let onDropTarget: (Bool) -> Void
 
     private func open(_ item: LaunchItem) {
         if let entry = PaletteEntry(item) { model.usage.record(entry.id) }
@@ -48,14 +47,11 @@ struct BarView: View {
             }
             .pickerStyle(.menu)
             Button("Settings…") { model.openSettings() }
-            Button("Hide Bar") { model.config.barVisible = false }
+            Button("Turn Off Bar") { model.config.barVisible = false }
         }
         .highPriorityGesture(DragGesture(minimumDistance: 4, coordinateSpace: .global)
             .onChanged { _ in onDrag() }
             .onEnded { _ in onDragEnd() })
-        .dropDestination(for: URL.self) { urls, _ in
-            urls.map { model.add(contentsOf: $0) }.contains(true)
-        } isTargeted: { onDropTarget($0) }
     }
 }
 

@@ -24,7 +24,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// Rebuilt on every opening, so it always matches the current state.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        add(to: menu, model.config.barVisible ? "Hide Bar" : "Show Bar", #selector(toggleBar))
+        add(to: menu, model.config.barVisible ? "Turn Off Bar" : "Turn On Bar", #selector(toggleBar))
+        if model.config.barVisible {
+            add(to: menu, "Hide Bar Until Pointed At", #selector(toggleHiding)).state = model.config.hidesAtRest ? .on : .off
+        }
         add(to: menu, "Search…  \(model.config.hotKey.display)", #selector(search))
         if let problem = model.hotKeyError { menu.addItem(withTitle: problem, action: nil, keyEquivalent: "") }
         menu.addItem(.separator())
@@ -44,6 +47,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     @objc private func toggleBar() { model.config.barVisible.toggle() }
+    @objc private func toggleHiding() { model.config.hidesAtRest.toggle() }
     @objc private func search() { openPopup() }
     @objc private func settings() { model.openSettings() }
     @objc private func toggleDock() {

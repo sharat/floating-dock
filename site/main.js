@@ -419,7 +419,13 @@
     get dark() { return document.documentElement.dataset.theme === "dark"; },
     set dark(on) { document.documentElement.dataset.theme = on ? "dark" : "light"; },
   };
-  theme.dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  // Follows the device, live. The page's own switch lasts until the device next changes.
+  const deviceDark = matchMedia("(prefers-color-scheme: dark)");
+  theme.dark = deviceDark.matches;
+  deviceDark.addEventListener("change", () => {
+    theme.dark = deviceDark.matches;
+    for (const palette of palettes) palette.draw();
+  });
 
   const repo = "https://github.com/sharat/floating-dock";
   const go = (place) => () => { place.startsWith("#") ? $(place).scrollIntoView() : location.assign(place); };

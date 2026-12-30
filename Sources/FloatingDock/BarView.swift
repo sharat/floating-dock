@@ -25,10 +25,13 @@ struct BarView: View {
                     .buttonStyle(TileStyle(size: metrics.iconSize))
             }
             ForEach(model.config.items) { item in
+                let isOpen = item.isOpen(among: RunningApps.shared.bundleIDs)
                 Button { open(item) } label: { ItemIcon(item: item, size: metrics.iconSize) }
                     .buttonStyle(TileStyle(size: metrics.iconSize))
+                    .overlay { if isOpen { OpenDot(edge: layout.edge, iconSize: metrics.iconSize) } }
                     .help(item.hint)
                     .accessibilityLabel(item.name)
+                    .accessibilityValue(isOpen ? "Open" : "")
                     .contextMenu {
                         Button("Open \(item.name)") { open(item) }
                         Divider()
@@ -53,6 +56,23 @@ struct BarView: View {
         .dropDestination(for: URL.self) { urls, _ in
             urls.map { model.add(contentsOf: $0) }.contains(true)
         } isTargeted: { onDropTarget($0) }
+    }
+}
+
+/// Marks an app that is open. Like the Dock's, it sits between the icon and the edge of the screen.
+private struct OpenDot: View {
+    let edge: DockCore.Edge
+    let iconSize: CGFloat
+
+    var body: some View {
+        // App icons have a clear margin of their own, so this is the middle of the gap you see.
+        let distance = iconSize / 2 + BarMetrics.padding / 4
+        Circle()
+            .fill(.primary)
+            .frame(width: 4, height: 4)
+            .offset(x: edge == .left ? -distance : edge == .right ? distance : 0,
+                    y: edge == .top ? -distance : edge == .bottom ? distance : 0)
+            .allowsHitTesting(false)
     }
 }
 

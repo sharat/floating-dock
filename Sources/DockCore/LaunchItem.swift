@@ -25,6 +25,12 @@ public struct LaunchItem: Codable, Equatable, Identifiable, Sendable {
         self.target = target
     }
 
+    /// Whether it is an app that is running, given the bundle IDs of everything that is.
+    public func isOpen(among runningBundleIDs: Set<String>) -> Bool {
+        guard case .app(let bundleID, _) = target else { return false }
+        return runningBundleIDs.contains(bundleID)
+    }
+
     /// Turns what someone types ("example.com") into a website, or nil if it can't be one.
     public static func website(from text: String) -> LaunchItem? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

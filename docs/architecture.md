@@ -20,6 +20,9 @@ Icons shrink if there are too many to fit.
 Only the icons fade at rest. The glass stays at full strength and uses `NSGlassEffectView`'s regular
 style, because that is the one macOS restyles to match the person's settings.
 
+`RunningApps` watches the workspace's list of running apps for the dots beside open ones. Its launch
+notifications would miss menu bar apps.
+
 ## The popup
 
 `HotKeyCenter` registers one combination with Carbon, still the only way that needs no permission.

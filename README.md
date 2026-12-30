@@ -22,6 +22,7 @@
 - Drag it to any edge. It snaps there and stays clear of the Dock and menu bar.
 - Icons are faint until you point at them. Clicking one never takes focus until the app opens.
 - Holds apps, websites, files and folders. Drop them on, or add them in Settings.
+- A dot marks the apps that are open.
 - Four sizes: tiny, small, medium and large.
 
 **The popup** opens with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>\\</kbd> from anywhere.

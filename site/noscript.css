@@ -1,3 +1,3 @@
 .bar { position: static; width: auto; } .bar ul { position: static; display: flex; gap: 12px; padding: 16px; } .bar li { position: static; } .palette, .hint, .yours { display: none; }
 .bar li { width: 42px; height: 42px; flex: none; }
-.bar { width: fit-content; }
+.bar { width: fit-content; height: auto; position: relative; } .glass { z-index: -1; }

@@ -4,7 +4,8 @@
   <p>A quiet glass launcher for your Mac. It snaps to any edge, and one shortcut finds the rest.</p>
   <p>
     <a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-    <a href="../../releases/latest">Download</a> ·
+    <a href="https://sharat.github.io/floating-dock/">Website</a> ·
+    <a href="#install">Install</a> ·
     <a href="docs/architecture.md">How it works</a> ·
     <a href="CONTRIBUTING.md">Contributing</a>
   </p>
@@ -27,40 +28,44 @@
 
 - Shows what you opened recently, topped up from the bar.
 - Type to find apps, System Settings pages and your Apple Shortcuts. No web results.
-- Flip Wi-Fi, Bluetooth, dark mode and mute without leaving it.
+- Flip Wi-Fi, Bluetooth, dark mode, mute and hiding the Mac's Dock without leaving it.
 - Press <kbd>1</kbd> to <kbd>9</kbd> to open a row, or use <kbd>↑</kbd> <kbd>↓</kbd> and <kbd>Return</kbd>.
 
 Both use Apple's own Liquid Glass and follow your Appearance and Accessibility settings.
 
 ## Install
 
-You need **macOS 27** and a Mac with **Apple silicon**.
-
-1. Download the `.dmg` from the [latest release](../../releases/latest).
-2. Drag Floating Dock to Applications and open it.
-
-Releases are not notarised by Apple yet, so macOS blocks the first launch. To allow it, open
-**System Settings › Privacy & Security**, scroll down and choose **Open Anyway**. If you would rather
-not, [build it yourself](#build).
-
-To check that a download was built from this repository, use the [GitHub CLI](https://cli.github.com),
-replacing `OWNER` with this repository's owner:
+Floating Dock is in **beta**. You need **macOS 27**, a Mac with **Apple silicon** and **Xcode 27.3**.
 
 ```sh
-gh attestation verify Floating-Dock-*.dmg --repo OWNER/floating-dock
+git clone https://github.com/sharat/floating-dock
+cd floating-dock
+./install.sh
+```
+
+That builds the app on your Mac, puts it in Applications and opens it. To update, run `git pull` and
+`./install.sh` again. Your settings are kept.
+
+### Without Xcode
+
+Download the `.dmg` from [Releases](../../releases) and drag Floating Dock to Applications. Apple hasn't
+notarised it yet, so macOS blocks the first launch: open **System Settings › Privacy & Security**, scroll
+down and choose **Open Anyway**.
+
+To check that a download was built from this repository, use the [GitHub CLI](https://cli.github.com),
+where `0.9.0` is your version:
+
+```sh
+gh attestation verify Floating-Dock-0.9.0-arm64.dmg --repo sharat/floating-dock
 ```
 
 ## Build
 
-You need Xcode 27.3 or later. There are no other dependencies.
-
-```sh
-./scripts/build-app.sh
-open "build/Floating Dock.app"
-```
+There are no dependencies beyond Xcode.
 
 | Command | What it does |
 | --- | --- |
+| `./install.sh` | Builds, installs and opens the app |
 | `swift test` | Runs the tests |
 | `./scripts/build-app.sh` | Builds the app into `build/` |
 | `./scripts/package.sh` | Builds the `.dmg` and `.zip` into `dist/` |
@@ -82,7 +87,7 @@ Floating Dock makes no network requests and sends nothing anywhere. Your setup, 
 open and when, stay in `~/Library/Application Support/Floating Dock/`. Delete that folder to reset them.
 
 It asks for two permissions, each only when you first use the switch that needs it: Bluetooth, and control
-of System Events for dark mode.
+of System Events for dark mode and hiding the Dock.
 
 ## Licence
 

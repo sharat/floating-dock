@@ -16,7 +16,7 @@ nonisolated struct SwitchProblem: LocalizedError {
 
 /// Settings that can be flipped without leaving the popup.
 nonisolated enum SystemSwitch: String, CaseIterable {
-    case wifi, bluetooth, darkMode, mute
+    case wifi, bluetooth, darkMode, mute, dockHiding
 
     var title: String {
         switch self {
@@ -24,6 +24,7 @@ nonisolated enum SystemSwitch: String, CaseIterable {
         case .bluetooth: "Bluetooth"
         case .darkMode: "Dark Mode"
         case .mute: "Mute"
+        case .dockHiding: "Automatically Hide and Show the Dock"
         }
     }
 
@@ -33,6 +34,7 @@ nonisolated enum SystemSwitch: String, CaseIterable {
         case .bluetooth: "dot.radiowaves.left.and.right"
         case .darkMode: "circle.lefthalf.filled"
         case .mute: "speaker.slash"
+        case .dockHiding: "dock.arrow.down.rectangle"
         }
     }
 
@@ -42,6 +44,7 @@ nonisolated enum SystemSwitch: String, CaseIterable {
         case .bluetooth: ["headphones", "airpods"]
         case .darkMode: ["light mode", "appearance", "theme"]
         case .mute: ["sound", "volume", "silence", "unmute"]
+        case .dockHiding: ["dock", "hide dock", "show dock", "autohide"]
         }
     }
 
@@ -54,6 +57,7 @@ nonisolated enum SystemSwitch: String, CaseIterable {
         case .darkMode:
             await MainActor.run { NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua }
         case .mute: OutputMute.current?.isOn
+        case .dockHiding: Self.dockHides
         }
     }
 
@@ -81,14 +85,9 @@ nonisolated enum SystemSwitch: String, CaseIterable {
                 throw SwitchProblem("macOS no longer allows this.", pane: "com.apple.BluetoothSettings")
             }
         case .darkMode:
-            let script = "tell application \"System Events\" to tell appearance preferences to set dark mode to \(on)"
-            let result = try await runTool("/usr/bin/osascript", ["-e", script])
-            if !result.succeeded {
-                throw result.output.contains("-1743")
-                    ? SwitchProblem("Allow Floating Dock to control System Events under Automation.",
-                                    pane: "com.apple.settings.PrivacySecurity.extension?Privacy_Automation")
-                    : SwitchProblem(result.output.trimmingCharacters(in: .whitespacesAndNewlines))
-            }
+            try await Self.tellSystemEvents("tell appearance preferences to set dark mode to \(on)")
+        case .dockHiding:
+            try await Self.tellSystemEvents("tell dock preferences to set autohide to \(on)")
         case .mute:
             guard let output = OutputMute.current, output.set(on) else {
                 throw SwitchProblem("The current sound output can't be muted.")
@@ -99,6 +98,24 @@ nonisolated enum SystemSwitch: String, CaseIterable {
             try await Task.sleep(for: .milliseconds(100))
         }
         throw SwitchProblem("\(title) didn't change.", pane: self == .bluetooth ? "com.apple.BluetoothSettings" : nil)
+    }
+}
+
+extension SystemSwitch {
+    /// The Dock's own saved setting. Quick to read, and needs no permission.
+    nonisolated static var dockHides: Bool {
+        let dock = "com.apple.dock" as CFString
+        CFPreferencesAppSynchronize(dock)
+        return CFPreferencesGetAppBooleanValue("autohide" as CFString, dock, nil)
+    }
+
+    private nonisolated static func tellSystemEvents(_ command: String) async throws {
+        let result = try await runTool("/usr/bin/osascript", ["-e", "tell application \"System Events\" to \(command)"])
+        guard !result.succeeded else { return }
+        throw result.output.contains("-1743")
+            ? SwitchProblem("Allow Floating Dock to control System Events under Automation.",
+                            pane: "com.apple.settings.PrivacySecurity.extension?Privacy_Automation")
+            : SwitchProblem(result.output.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }
 

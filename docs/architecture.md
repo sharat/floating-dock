@@ -42,7 +42,7 @@ take over two seconds. After a change it waits for macOS to report the new state
 | --- | --- |
 | Wi-Fi | CoreWLAN |
 | Mute | CoreAudio, on the current output |
-| Dark mode | System Events through `osascript`; macOS asks permission |
+| Dark mode, hiding the Dock | System Events through `osascript`; macOS asks permission |
 | Bluetooth | Undocumented IOBluetooth calls, looked up at run time |
 
 macOS asks permission for Bluetooth even to read it, so its state isn't read until the switch is first used.

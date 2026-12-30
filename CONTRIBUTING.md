@@ -12,7 +12,7 @@ aims to stay quiet and small. Web search, file search, plug-ins and Intel suppor
 1. Fork the repository and create a branch.
 2. Read [how it works](docs/architecture.md) to find the right place.
 3. Put logic that doesn't need a window in `DockCore`, with a test.
-4. Run `swift test`, then `./scripts/build-app.sh` and try the change in the app.
+4. Run `swift test`, then `./install.sh` and try the change in the app.
 5. Open a pull request saying what changed and how you checked it. Add a screenshot for visual changes.
 
 Please don't add dependencies.
@@ -34,5 +34,4 @@ For maintainers:
 2. Push a tag such as `v1.2.0`. GitHub Actions tests, builds and drafts a release.
 3. Download the draft's `.dmg`, try it, then publish.
 
-Releases are signed ad hoc. To sign with a Developer ID, set `CODESIGN_IDENTITY` when running
-`scripts/package.sh`; notarising is not set up yet.
+Versions below 1.0 are marked as betas. Releases are signed ad hoc until you [set up signing](docs/signing.md).

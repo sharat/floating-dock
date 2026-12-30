@@ -28,6 +28,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         add(to: menu, "Search…  \(model.config.hotKey.display)", #selector(search))
         if let problem = model.hotKeyError { menu.addItem(withTitle: problem, action: nil, keyEquivalent: "") }
         menu.addItem(.separator())
+        add(to: menu, SystemSwitch.dockHiding.title, #selector(toggleDock)).state = SystemSwitch.dockHides ? .on : .off
+        menu.addItem(.separator())
         add(to: menu, "Settings…", #selector(settings))
         add(to: menu, "Start at Login", #selector(toggleLogin)).state = LoginItem.isOn ? .on : .off
         menu.addItem(.separator())
@@ -44,6 +46,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func toggleBar() { model.config.barVisible.toggle() }
     @objc private func search() { openPopup() }
     @objc private func settings() { model.openSettings() }
+    @objc private func toggleDock() {
+        let hides = SystemSwitch.dockHides
+        Task {
+            do {
+                try await SystemSwitch.dockHiding.set(!hides)
+            } catch {
+                Launcher.showProblem("Couldn't change the Dock", error.localizedDescription,
+                                     pane: (error as? SwitchProblem)?.pane)
+            }
+        }
+    }
+
     @objc private func toggleLogin() { LoginItem.set(!LoginItem.isOn) }
 }
 
